@@ -406,7 +406,7 @@ function lesson(n) {
   const link = (x, dir) => !x ? '<span></span>' : C.lessons[x.n] ? '<a href="#dars-' + x.n + '">' + dir + ' ' + x.n + '. ' + esc(x.t) + '</a>' : '<span class="note">' + dir + ' ' + x.n + '. ' + esc(x.t) + ' (tez orada)</span>';
   let first = true;
   const term = i => {
-    const x = L.cli[i], hint = first ? '<p class="hintline">«Ko‘rsatish» — buyruqlar o‘zi yoziladi. «Men yozaman» — o‘zingiz yozasiz. Qiynalsangiz <code>?</code> yozing. Vaqt va MAC manzil kabi raqamlar sizning Packet Tracer’ingizda boshqacha bo‘ladi.</p>' : '';
+    const x = L.cli[i], hint = first ? '<p class="hintline">«Ko‘rsatish» — buyruqlar o‘zi yoziladi. «Men yozaman» — o‘zingiz yozasiz. Qiynalsangiz <code>?</code> yozing. Vaqt va MAC manzil sizda boshqacha bo‘ladi, ba’zi qatorlarning ko‘rinishi ham Packet Tracer versiyasiga qarab farq qilishi mumkin.</p>' : '';
     first = false;
     return '<div class="cli-block"><h4>' + x.title + '</h4>' + (x.p ? '<p>' + x.p + '</p>' : '') + hint + '<div data-term="' + i + '"></div></div>';
   };
