@@ -7,7 +7,6 @@
 :root{color-scheme:light;--bg:#fff;--ink:#0f1b26;--mut:#4f5e6b;--blue:#0a5fa8;--field:#0a5fa8;--soft:#edf5fc;--line:#d3e0eb;--dot:#c9d8e6;--za:#e3f0ff;--zb:#fff0dc;--zc:#e6f7ea;--zs-a:#8dbbe8;--zs-b:#eab06a;--zs-c:#86cf9c;--up:#1f9d4c;--down:#d7263d;--stp:#ee8d0b;--dev:#15578f;--dev2:#4b9ee3;--dev3:#0f4571;--scr:#c8e7ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e151c;--ink:#e4ecf3;--mut:#9db0c0;--blue:#62b0f0;--field:#0d2c4a;--soft:#14222f;--line:#253747;--dot:#22384b;--za:#122a42;--zb:#33240f;--zc:#11301c;--zs-a:#2f5f8c;--zs-b:#7a5520;--zs-c:#2e6e44;--dev:#2f79bd;--dev2:#6cb6f2;--dev3:#1d5a92}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0e151c;--ink:#e4ecf3;--mut:#9db0c0;--blue:#62b0f0;--field:#0d2c4a;--soft:#14222f;--line:#253747;--dot:#22384b;--za:#122a42;--zb:#33240f;--zc:#11301c;--zs-a:#2f5f8c;--zs-b:#7a5520;--zs-c:#2e6e44;--dev:#2f79bd;--dev2:#6cb6f2;--dev3:#1d5a92}
-html.big{font-size:125%}
 html{scroll-padding-top:72px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -61,8 +60,6 @@ th{font-weight:600;background:var(--soft)}
 .lh{background:var(--field);color:#fff}
 .lh .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
 .lh a.back{color:#fff;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.lh .proj{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
-.lh .proj[aria-pressed=true]{background:#fff;color:var(--dev3)}
 .lhg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
 @media(max-width:800px){.lhg{grid-template-columns:minmax(0,1fr)}}
 .meta{color:#bcd9f3;margin-bottom:.4em}
@@ -184,3 +181,4 @@ ul.check li::before{content:"☐ ";color:var(--blue)}
 .foot>*{margin:0}
 @media(max-width:600px){.cap{grid-template-columns:minmax(0,1fr)}.cap .cnt{justify-self:start}table{font-size:.85rem}th,td{padding:6px 5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+pre.code{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-size:.85rem;line-height:1.45}

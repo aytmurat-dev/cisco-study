@@ -21,9 +21,12 @@ window.COURSE = {
       return 'Interface              IP-Address      OK? Method Status                Protocol\n' +
         rows.map(r => r[0].padEnd(23) + r[1].padEnd(16) + 'YES ' + r[2].padEnd(7) + r[3].padEnd(22) + r[4]).join('\n');
     },
-    route(nets) {
-      return 'Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP\n       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area\n       * - candidate default, U - per-user static route, o - ODR\n       P - periodic downloaded static route\n\nGateway of last resort is not set\n\n' +
-        nets.map(n => '     ' + n[0] + '/24 is variably subnetted, 2 subnets, 2 masks\nC       ' + n[0] + '/24 is directly connected, ' + n[2] + '\nL       ' + n[1] + '/32 is directly connected, ' + n[2]).join('\n');
+    // nets: [tarmoq, interfeys IP, interfeys] (C/L) yoki ['S', tarmoq, keyingi qadam]; gw — default marshrut bo‘lsa
+    route(nets, gw) {
+      const cls = n => { const o = n.split('.'); return +o[0] < 128 ? o[0] + '.0.0.0/8' : +o[0] < 192 ? o[0] + '.' + o[1] + '.0.0/16' : n + '/24' };
+      return 'Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP\n       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area\n       * - candidate default, U - per-user static route, o - ODR\n       P - periodic downloaded static route\n\nGateway of last resort is ' + (gw ? gw + ' to network 0.0.0.0' : 'not set') + '\n\n' +
+        nets.map(n => n[0] === 'S' ? (n[1] === '0.0.0.0' ? 'S*   0.0.0.0/0 [1/0] via ' : 'S    ' + n[1] + '/24 [1/0] via ') + n[2] :
+          '     ' + cls(n[0]) + ' is variably subnetted, 2 subnets, 2 masks\nC       ' + n[0] + '/24 is directly connected, ' + n[2] + '\nL       ' + n[1] + '/32 is directly connected, ' + n[2]).join('\n');
     },
     ipconfig(ip, gw) {
       return '\nFastEthernet0 Connection:(default port)\n\n   Connection-specific DNS Suffix..: \n   Link-local IPv6 Address.........: FE80::201:C9FF:FE4A:' + ip.split('.')[3] + '01\n   IPv6 Address....................: ::\n   IPv4 Address....................: ' + ip + '\n   Subnet Mask.....................: 255.255.255.0\n   Default Gateway.................: ::\n                                     ' + (gw || '0.0.0.0');

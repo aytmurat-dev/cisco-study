@@ -6,7 +6,6 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&am
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
 const LED = {up: 'var(--up)', down: 'var(--down)', stp: 'var(--stp)'};
-const store = {get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }};
 let uid = 0;
 
 // ---------- Qurilma ikonkalari (o‘zimiz chizgan, markaz 0,0) ----------
@@ -21,6 +20,11 @@ function icon(t, s) {
       '<path class="da" d="M' + (-rx) + ',' + y0 + 'V' + y1 + 'A' + rx + ',' + ry + ' 0 0 0 ' + rx + ',' + y1 + 'V' + y0 + 'Z"/>' +
       '<ellipse class="db" cx="0" cy="' + y0 + '" rx="' + rx + '" ry="' + ry + '"/>' +
       '<g class="dw">' + arrow(-rx * .85, y0, -rx * .22, y0) + arrow(rx * .85, y0, rx * .22, y0) + arrow(-rx * .1, y0 - ry * .2, -rx * .45, y0 - ry * .8) + arrow(rx * .1, y0 + ry * .2, rx * .45, y0 + ry * .8) + '</g>';
+  }
+  if (t === 'cloud') {
+    const r = s * .2;
+    return '<ellipse class="sh" cx="0" cy="' + s * .32 + '" rx="' + s * .5 + '" ry="' + s * .05 + '"/>' +
+      '<path class="db" d="M' + (-s * .5) + ',' + s * .2 + 'a' + r + ',' + r + ' 0 0 1 ' + s * .1 + ',' + (-s * .36) + 'a' + s * .24 + ',' + s * .24 + ' 0 0 1 ' + s * .42 + ',' + (-s * .1) + 'a' + r + ',' + r + ' 0 0 1 ' + s * .38 + ',' + s * .16 + 'a' + s * .16 + ',' + s * .16 + ' 0 0 1 ' + (-s * .1) + ',' + s * .3 + 'Z"/>';
   }
   if (t === 'switch') {
     const w = s * 1.05, h = s * .36, d = s * .15, x = -w / 2, y = -h / 2 + d / 2;
@@ -97,7 +101,7 @@ function Scene(host, sc, opt) {
         o += '<circle r="5.5" cx="' + (E.x + ux * r * g) + '" cy="' + (E.y + uy * r * g) + '" fill="' + LED[S.led[l.id][e[1]]] + '"/>';
         // port nomi qurilma ostidagi yozuvlar ustiga tushsa, chizilmaydi
         const dn = D[e[0] === A ? l.a[0] : l.b[0]];
-        if (e[3] && len > s * 2.4 && !(uy * g > .45 && !(dn.up && !nar))) o += '<text class="pt" x="' + (E.x + ux * (r + 24) * g - uy * 13) + '" y="' + (E.y + uy * (r + 24) * g + ux * 13 + 4) + '">' + esc(e[3]) + '</text>';
+        if (e[3] && len > s * 3.2 && !(uy * g > .45 && !(dn.up && !nar))) o += '<text class="pt" x="' + (E.x + ux * (r + 24) * g - uy * 13) + '" y="' + (E.y + uy * (r + 24) * g + ux * 13 + 4) + '">' + esc(e[3]) + '</text>';
       });
       o += '</g>';
     });
@@ -163,6 +167,7 @@ function Scene(host, sc, opt) {
   async function act(a, anim, t) {
     const ids = v => [].concat(v);
     if (a.add) { ids(a.add).forEach(i => { S.show[i] = 1; if (anim) fresh[i] = 1 }); draw(); if (anim) await sleep(550) }
+    else if (a.del) { ids(a.del).forEach(i => delete S.show[i]); draw() }
     else if (a.led) { S.led[a.led[0]][a.led[1]] = a.led[2]; draw(); if (anim) await sleep(400) }
     else if (a.tag) { const v = a.tag.length === 2 ? [a.tag[0], '_', a.tag[1]] : a.tag; S.tag[v[0]][v[1]] = v[2]; draw(); if (anim) await sleep(350) }
     else if (a.hi) { ids(a.hi).forEach(i => S.hi[i] = 1); draw() }
@@ -311,7 +316,9 @@ function Term(host, t) {
 // ---------- Test ----------
 function Quiz(host, qs) {
   const id = ++uid;
-  host.innerHTML = '<ol class="quiz">' + qs.map((q, i) => '<li><p class="q">' + q.q + '</p><div class="opts">' + q.a.map((a, j) => '<label><input type="radio" name="q' + id + '-' + i + '" value="' + j + '"><span>' + a + '</span></label>').join('') + '</div><p class="why" hidden></p></li>').join('') + '</ol>' +
+  // variantlar har safar aralashtiriladi, value — asl indeks
+  const mix = n => { const r = Array.from({length: n}, (_, j) => j); for (let j = n - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [r[j], r[k]] = [r[k], r[j]] } return r };
+  host.innerHTML = '<ol class="quiz">' + qs.map((q, i) => '<li><p class="q">' + q.q + '</p><div class="opts">' + mix(q.a.length).map(j => '<label><input type="radio" name="q' + id + '-' + i + '" value="' + j + '"><span>' + q.a[j] + '</span></label>').join('') + '</div><p class="why" hidden></p></li>').join('') + '</ol>' +
     '<div class="ctl"><button type="button" class="pri" data-a="check">Tekshirish</button><button type="button" data-a="again">Qaytadan</button><span class="score" aria-live="polite"></span></div>';
   const items = $$('.quiz>li', host);
   host.addEventListener('click', e => {
@@ -328,7 +335,7 @@ function Quiz(host, qs) {
     let ok = 0, empty = 0;
     qs.forEach((q, i) => {
       const sel = $('input:checked', items[i]), labs = $$('label', items[i]), why = $('.why', items[i]);
-      labs.forEach((l, j) => l.className = j === q.c ? 'right' : (sel && +sel.value === j ? 'wrong' : ''));
+      labs.forEach(l => { const j = +$('input', l).value; l.className = j === q.c ? 'right' : (sel && +sel.value === j ? 'wrong' : '') });
       if (!sel) empty++; else if (+sel.value === q.c) ok++;
       why.innerHTML = (sel && +sel.value === q.c ? '✓ To‘g‘ri. ' : '✗ To‘g‘ri javob: ' + q.a[q.c] + '. ') + (q.w || '');
       why.hidden = false;
@@ -358,15 +365,14 @@ function lesson(n) {
   const secs = [['anim', 'Animatsiya'], ['nazariya', 'Nazariya'], ['cli', 'CLI buyruqlar'], ['xato', 'Ko‘p uchraydigan xatolar'], ['amaliy', 'Amaliy topshiriq'], ['uy', 'Uyga vazifa'], ['test', 'Test']];
   const task = (T, k) => '<div class="task"><h3>' + T.title + '</h3>' + T.html + '</div><button type="button" class="pri" data-rev="' + k + '" aria-expanded="false">Javobni ko‘rsatish</button><div class="sol" data-sol="' + k + '" hidden></div>';
   const link = (x, dir) => !x ? '<span></span>' : C.lessons[x.n] ? '<a href="#dars-' + x.n + '">' + dir + ' ' + x.n + '. ' + esc(x.t) + '</a>' : '<span class="note">' + dir + ' ' + x.n + '. ' + esc(x.t) + ' (tez orada)</span>';
-  const big = document.documentElement.classList.contains('big');
   app.innerHTML =
-    '<header class="lh band"><div><div class="top"><a class="back" href="#">← Barcha mavzular</a><button type="button" class="proj" aria-pressed="' + big + '">Proyektor rejimi</button></div>' +
+    '<header class="lh band"><div><div class="top"><a class="back" href="#">← Barcha mavzular</a></div>' +
     '<div class="lhg"><div><p class="meta">' + me.q + ' · ' + n + '-dars</p><h1>' + esc(me.t) + '</h1><p class="lead">' + L.lead + '</p></div><div class="goals"><h2>Dars oxirida siz:</h2><ul>' + L.goals.map(g => '<li>' + g + '</li>').join('') + '</ul></div></div></div></header>' +
     '<nav class="sec" aria-label="Dars bo‘limlari"><div class="scroll">' + secs.map(x => '<button type="button" data-go="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></nav>' +
     '<section class="band" id="s-anim"><div><h2>Animatsion tushuntirish</h2><div class="ana"><b>' + L.analogy.t + '</b><p>' + L.analogy.p + '</p></div>' + L.scenes.map((x, i) => '<article class="sc-block"><h3>' + (i + 1) + '. ' + x.title + '</h3><div data-scene="' + i + '"></div></article>').join('') + '</div></section>' +
     '<section class="band alt" id="s-nazariya"><div><h2>Nazariya</h2><div class="theory">' + L.theory + '</div></div></section>' +
     '<section class="band" id="s-cli"><div><h2>CLI buyruqlar</h2><p class="hintline">«Ko‘rsatish» — buyruqlar o‘zi yoziladi. «Men yozaman» — o‘zingiz tartib bilan yozasiz. Qisqartmalar ham qabul qilinadi: <code>en</code>, <code>conf t</code>, <code>int g0/0</code>, <code>no shut</code>. Qiynalsangiz <code>?</code> yozing.</p>' + L.cli.map((x, i) => '<article class="cli-block"><h3>' + x.title + '</h3>' + (x.p ? '<p>' + x.p + '</p>' : '') + '<div data-term="' + i + '"></div></article>').join('') + '</div></section>' +
-    '<section class="band alt" id="s-xato"><div><h2>Ko‘p uchraydigan xatolar</h2><div class="tbl"><table><thead><tr><th>Nima ko‘rinadi</th><th>Sababi</th><th>Yechimi</th></tr></thead><tbody>' + L.mistakes.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div></section>' +
+    '<section class="band alt" id="s-xato"><div><h2>Ko‘p uchraydigan xatolar</h2><div class="tbl"><table><thead><tr>' + (L.mhead || ['Nima ko‘rinadi', 'Sababi', 'Yechimi']).map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + L.mistakes.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div></section>' +
     '<section class="band" id="s-amaliy"><div><h2>Amaliy topshiriq</h2>' + task(L.practice, 'p') + '</div></section>' +
     '<section class="band alt" id="s-uy"><div><h2>Uyga vazifa</h2>' + task(L.homework, 'h') + '</div></section>' +
     '<section class="band" id="s-test"><div><h2>Test</h2><p>' + L.quiz.length + ' ta savol. Javoblarni belgilab, «Tekshirish» tugmasini bosing. Natija faqat sizga ko‘rinadi.</p><div data-quiz></div></div></section>' +
@@ -381,13 +387,8 @@ app.addEventListener('click', e => {
   const L = cur;
   if (!L) return;
   {
-    const go = e.target.closest('[data-go]'), rev = e.target.closest('[data-rev]'), pj = e.target.closest('.proj');
+    const go = e.target.closest('[data-go]'), rev = e.target.closest('[data-rev]');
     if (go) document.getElementById('s-' + go.dataset.go).scrollIntoView({behavior: RM ? 'auto' : 'smooth'});
-    if (pj) {
-      const on = document.documentElement.classList.toggle('big');
-      pj.setAttribute('aria-pressed', on);
-      store.set('big', on ? '1' : '');
-    }
     if (rev) {
       const k = rev.dataset.rev, T = k === 'p' ? L.practice : L.homework, box = $('[data-sol=' + k + ']');
       const open = box.hidden;
@@ -410,7 +411,6 @@ function route() {
   if (m && C.lessons[m[1]]) lesson(+m[1]); else home();
   window.scrollTo(0, 0);
 }
-if (store.get('big')) document.documentElement.classList.add('big');
 window.addEventListener('hashchange', route);
 route();
 }
