@@ -27,14 +27,48 @@ const zones = (hid) => [
 const SZ = {hh: 440, mh: 700};
 
 COURSE.lessons[11] = {
-  lead: 'Kompyuter paketni qayerga yuborishini qanday hal qiladi? O‘z tarmog‘idagi manzilga to‘g‘ridan-to‘g‘ri, begona tarmoqqa esa <b>default gateway</b> orqali. Bugun ikki LAN o‘rtasida aloqa o‘rnatamiz va xatolarni topishni o‘rganamiz.',
+  lead: 'Gateway yozilsa, boshqa LAN ga ping o‘tadi: buni 7–8-darslarda ko‘rdingiz. Bugun <b>ichkarida nima bo‘layotganini</b> o‘rganamiz: kompyuter qanday qaror qiladi, paket yo‘lda qanday o‘zgaradi va uning yo‘lini qanday kuzatamiz.',
+
+  need: [[7, 'gateway va ping zinapoyasi'], [10, 'router interfeyslari']],
+
   goals: [
-    'Kompyuter paketni qachon to‘g‘ridan-to‘g‘ri, qachon gatewayga yuborishini tushuntirasiz',
-    'PC larda gateway sozlab, ikki LAN o‘rtasida ping o‘tkazasiz',
-    'Marshrutlash jadvalidagi <code>C</code> va <code>L</code> qatorlarini o‘qiysiz',
-    '<code>ipconfig</code>, <code>ping</code>, <code>tracert</code> bilan xatoni topasiz'
+    'Kompyuter paketni qachon gatewayga yuborishini maska orqali aniqlaysiz',
+    'Yo‘lda IP o‘zgarmasligini, MAC almashishini tushuntirasiz',
+    '<code>show ip route</code> va <code>tracert</code> natijasini o‘qiysiz',
+    'Gateway xatosini belgisiga qarab topasiz'
   ],
+
+  result: 'to‘rtta kompyuterli ikki LAN, paket yo‘lining jadvali va o‘zingiz topgan gateway xatosi.',
+
   analogy: {t: 'O‘xshatish: maktabda xat tarqatish', p: 'Xat o‘z sinfingizdagi o‘quvchiga bo‘lsa, uni o‘zingiz qo‘lma-qo‘l berasiz. Boshqa sinfga bo‘lsa, <b>navbatchiga</b> topshirasiz, u xatni kerakli sinfga olib boradi. Navbatchi — bu <b>default gateway</b>. Navbatchi kimligini bilmasangiz, xat sinfdan chiqmaydi.'},
+
+  steps: [
+    {t: 'Kompyuter qanday qaror qiladi?', sc: 0,
+      h: `<p>Kompyuter o‘z tarmog‘ini va qabul qiluvchining tarmog‘ini <b>maska</b> bilan solishtiradi. Maska <code>255.255.255.0</code> bo‘lsa, birinchi uchta son solishtiriladi.</p>
+<div class="tbl"><table><thead><tr><th>PC1 (192.168.10.10) → qayerga</th><th>Solishtirish</th><th>Yo‘l</th></tr></thead><tbody>
+<tr><td>192.168.10.11</td><td>192.168.10 = 192.168.10</td><td>to‘g‘ridan-to‘g‘ri, switch orqali</td></tr>
+<tr><td>192.168.20.10</td><td>192.168.20 ≠ 192.168.10</td><td>gatewayga</td></tr></tbody></table></div>`,
+      k: 'Qarorni router emas, <b>kompyuterning o‘zi</b> qabul qiladi.',
+      q: {q: 'PC <code>10.1.5.20/24</code> → <code>10.1.6.20</code>. Paket qayerga ketadi?', a: ['To‘g‘ridan-to‘g‘ri', 'Gatewayga'], c: 1, w: '10.1.5 va 10.1.6 — har xil tarmoq.'}},
+    {t: 'Yo‘lda nima o‘zgaradi: IP va MAC', sc: 1,
+      h: `<p><b>IP manzil</b> — xatdagi oxirgi manzil, u yo‘l davomida bir xil qoladi. <b>MAC manzil</b> — xatni hozir kimdan kimga berilayotgani, u har bir routerda almashadi.</p>
+<div class="tbl"><table><thead><tr><th>Bo‘lak</th><th>IP: kimdan → kimga</th><th>MAC: kimdan → kimga</th></tr></thead><tbody>
+<tr><td>PC1 → R1</td><td>192.168.10.10 → 192.168.20.10</td><td>PC1 → R1 G0/0</td></tr>
+<tr><td>R1 → PC3</td><td>192.168.10.10 → 192.168.20.10</td><td>R1 G0/1 → PC3</td></tr></tbody></table></div>
+<p>Qo‘shnining MAC manzili <b>ARP</b> so‘rovi bilan topiladi: «Bu IP kimda?» Router PC3 ning MAC manzilini so‘rayotganda birinchi ping yo‘qolishi mumkin.</p>`,
+      k: 'IP — <b>qayerga</b>, MAC — <b>keyingi qadam kim</b>.',
+      q: {q: 'R1 paketni PC3 ga uzatdi. Paketdagi manba IP kimniki?', a: ['R1 niki', 'PC1 niki'], c: 1, w: 'IP manzillar yo‘l davomida o‘zgarmaydi.'}},
+    {t: 'Yo‘lni ko‘ramiz: jadval va tracert', cli: [1, 0],
+      h: `<p>Router paketni <b>marshrutlash jadvali</b>ga qarab uzatadi. Jadvalda yo‘q tarmoqqa kelgan paket tashlanadi.</p>
+<p>Kompyuterdagi <code>tracert</code> buyrug‘i yo‘ldagi har bir routerni alohida qatorda ko‘rsatadi. Oxirgi qator — manzilning o‘zi.</p>`,
+      k: '<code>ping</code> — yetib bordimi? <code>tracert</code> — <b>qaysi yo‘ldan</b>?',
+      q: {q: '<code>tracert</code> da 2 ta qator chiqdi. Nechta router bor?', a: ['1 ta', '2 ta'], c: 0, w: 'Oxirgi qator — manzilning o‘zi.'}},
+    {t: 'Gateway xatosini topamiz', sc: 2,
+      h: `<p>Gateway xato bo‘lsa, o‘z LAN ichida hammasi ishlayveradi. Shuning uchun xato uzoq vaqt bilinmay yurishi mumkin.</p>
+<ol><li><code>ipconfig</code> — IP, maska va gateway to‘g‘rimi?</li><li>Gatewayga ping — javob yo‘q bo‘lsa, muammo shu LAN da.</li><li>Routerning narigi interfeysiga ping.</li><li>Manzilga ping — faqat shu ishlamasa, <b>narigi</b> kompyuterning gatewayini tekshiring.</li></ol>`,
+      k: 'O‘z LAN ishlaydi, boshqasi yo‘q → avval <b>gateway</b>.',
+      q: {q: 'PC1 → 192.168.20.1 ishlaydi, PC1 → PC3 ishlamaydi. Qayerni tekshirasiz?', a: ['PC1 gatewayini', 'PC3 sozlamasini'], c: 1, w: 'PC1 routerning narigi tomonigacha yetyapti.'}}
+  ],
 
   scenes: [
     {
@@ -73,57 +107,14 @@ COURSE.lessons[11] = {
     }
   ],
 
-  theory: `
-<section><h3>Default gateway nima?</h3>
-<p><b>Default gateway</b> (asosiy shlyuz) — kompyuter <b>o‘z tarmog‘idan tashqaridagi</b> barcha manzillar uchun paketni topshiradigan qurilma. Odatda bu routerning shu LANga qaragan interfeysi manzili.</p>
-<p class="key">PC1 (192.168.10.10) uchun gateway — R1 ning <code>G0/0</code> manzili: <code>192.168.10.1</code>.</p>
-</section>
-<section><h3>Kompyuter qanday qaror qiladi</h3>
-<ol><li>O‘z IP va maskasidan o‘z tarmog‘ini aniqlaydi: <code>192.168.10.0/24</code>.</li><li>Qabul qiluvchining tarmog‘ini aniqlaydi.</li><li>Tarmoqlar <b>bir xil</b> bo‘lsa, paketni to‘g‘ridan-to‘g‘ri (switch orqali) yuboradi.</li><li><b>Har xil</b> bo‘lsa, paketni gatewayga yuboradi.</li></ol>
-<div class="tbl"><table><thead><tr><th>PC1 → qayerga</th><th>Tarmog‘i (/24)</th><th>Yo‘l</th></tr></thead><tbody>
-<tr><td>192.168.10.11</td><td>192.168.10.0</td><td>To‘g‘ridan-to‘g‘ri</td></tr>
-<tr><td>192.168.20.10</td><td>192.168.20.0</td><td>Gateway orqali</td></tr></tbody></table></div>
-</section>
-<section><h3>Gateway qoidalari</h3>
-<ul><li>Gateway kompyuter bilan <b>bir tarmoqda</b> bo‘lishi shart. 192.168.10.10 uchun 192.168.20.1 gateway bo‘lolmaydi.</li><li>Har bir LAN ning o‘z gatewayi bor: LAN 10 uchun <code>.10.1</code>, LAN 20 uchun <code>.20.1</code>.</li><li>Bitta LAN dagi barcha kompyuterlarda gateway bir xil.</li><li>Gatewayga odatda <code>.1</code> beriladi. Bu majburiy emas, lekin chalkashlikni kamaytiradi.</li></ul>
-</section>
-<section><h3>Router qayerdan biladi: marshrutlash jadvali</h3>
-<p>Interfeysga IP berilib, u yoqilganda router o‘sha tarmoqni <b>avtomatik</b> ravishda jadvaliga qo‘shadi:</p>
-<ul><li><b>C</b> (connected) — routerga to‘g‘ridan-to‘g‘ri ulangan tarmoq: <code>192.168.10.0/24</code></li><li><b>L</b> (local) — routerning o‘z interfeysi manzili: <code>192.168.10.1/32</code></li></ul>
-<p>Router faqat jadvalida bor tarmoqlarga paket yetkaza oladi. Jadvalda yo‘q tarmoqqa kelgan paket tashlab yuboriladi. Uzoqdagi tarmoqlarni jadvalga qo‘shishni 12-darsda (statik marshrutlash) o‘rganamiz.</p>
-</section>
-<section class="wide"><h3>IP va MAC: konvert va kuryer</h3>
-<p>IP manzil — paketning <b>oxirgi manzili</b>, u yo‘l davomida o‘zgarmaydi. MAC manzil — <b>keyingi qadam</b> manzili, u har bir routerda almashadi. Xatdagi o‘xshatish: konvert ustidagi manzil bir xil qoladi, lekin uni olib boradigan kuryer har bir pochta bo‘limida almashadi.</p>
-<div class="tbl"><table><thead><tr><th>Bo‘lak</th><th>Manba IP</th><th>Qabul qiluvchi IP</th><th>Manba MAC</th><th>Qabul qiluvchi MAC</th></tr></thead><tbody>
-<tr><td>PC1 → R1</td><td>192.168.10.10</td><td>192.168.20.10</td><td>PC1</td><td>R1 G0/0</td></tr>
-<tr><td>R1 → PC3</td><td>192.168.10.10</td><td>192.168.20.10</td><td>R1 G0/1</td><td>PC3</td></tr></tbody></table></div>
-<p>Kompyuter gatewayning MAC manzilini <b>ARP</b> so‘rovi orqali bilib oladi. Shuning uchun Packet Tracer’da <b>birinchi ping</b> ko‘pincha <code>Request timed out.</code> bilan boshlanadi: bu vaqtda ARP ishlayotgan bo‘ladi. Bu xato emas.</p>
-</section>
-<section><h3>TTL nima beradi</h3>
-<p>TTL (Time To Live) — paketning «umri». Kompyuter uni 128 dan boshlaydi, har bir router 1 ga kamaytiradi. 0 ga yetgan paket o‘chiriladi: shunda u tarmoqda abadiy aylanib yurolmaydi.</p>
-<ul><li><code>TTL=128</code> — javob o‘z LAN ingizdan keldi</li><li><code>TTL=127</code> — javob bitta router orqali keldi</li><li><code>TTL=255</code> — javobni routerning o‘zi berdi</li></ul>
-</section>
-<section><h3>Tekshirish vositalari</h3>
-<div class="tbl"><table><tbody>
-<tr><td><code>ipconfig</code></td><td>PC: IP, maska, gateway</td></tr>
-<tr><td><code>ping</code></td><td>Aloqa bormi</td></tr>
-<tr><td><code>tracert</code></td><td>Paket qaysi routerlardan o‘tadi</td></tr>
-<tr><td><code>show ip route</code></td><td>Router biladigan tarmoqlar</td></tr>
-<tr><td><code>show ip interface brief</code></td><td>Router interfeyslari holati</td></tr></tbody></table></div>
-</section>
-<section class="wide"><h3>Xatoni topish algoritmi (PC1 PC3 ga ping qilolmasa)</h3>
-<ol><li><code>ipconfig</code>: IP, maska va gateway to‘g‘rimi?</li><li><code>ping 192.168.10.1</code>: o‘z gatewayiga yetib boryaptimi? Yo‘q bo‘lsa — kabel, switch yoki router interfeysi.</li><li><code>ping 192.168.20.1</code>: routerning narigi interfeysiga yetib boryaptimi?</li><li><code>ping 192.168.20.10</code>: PC3 ga yetib boryaptimi? Yo‘q bo‘lsa — <b>PC3 ning</b> IP yoki gateway sozlamasini tekshiring.</li></ol>
-<p class="key">Qaysi qadamda ping to‘xtasa, muammo shu joyda.</p>
-</section>`,
-
   cli: [
-    {title: '1. PC1: sozlamani ko‘rish va ping', p: 'PC1 ni bosing → <b>Desktop</b> → <b>Command Prompt</b>. Kompyuter buyruqlari to‘liq yoziladi, qisqartmalar ishlamaydi.', dev: 'PC1', pc: 1, end: 'C:\\>', lines: [
+    {title: 'PC1: sozlama, ping va tracert', p: 'PC1 ni bosing → <b>Desktop</b> → <b>Command Prompt</b>. Kompyuter buyruqlari to‘liq yoziladi, qisqartmalar ishlamaydi.', dev: 'PC1', pc: 1, end: 'C:\\>', lines: [
       {p: 'C:\\>', c: 'ipconfig', n: 'IP, maska va gatewayni ko‘rish', o: O.ipconfig('192.168.10.10', '192.168.10.1')},
       {p: 'C:\\>', c: 'ping 192.168.10.1', n: 'O‘z gatewayi: TTL=255 (javobni router berdi)', o: O.ping('192.168.10.1', 255)},
       {p: 'C:\\>', c: 'ping 192.168.20.10', n: 'Boshqa LAN: birinchisi ARP sababli timeout, TTL=127', o: O.ping('192.168.20.10', 127, 1)},
       {p: 'C:\\>', c: 'tracert 192.168.20.10', n: 'Yo‘l: avval gateway, keyin PC3', o: 'Tracing route to 192.168.20.10 over a maximum of 30 hops: \n\n  1   0 ms      0 ms      0 ms      192.168.10.1\n  2   0 ms      0 ms      0 ms      192.168.20.10\n\nTrace complete.'}
     ]},
-    {title: '2. R1: marshrutlash jadvali', dev: 'R1', end: 'R1#', lines: [
+    {title: 'R1: marshrutlash jadvali', dev: 'R1', end: 'R1#', lines: [
       {p: 'R1>', c: 'enable', n: 'Imtiyozli rejim'},
       {p: 'R1#', c: 'show ip route', n: 'Ikkita C va ikkita L qator', o: O.route([['192.168.10.0', '192.168.10.1', 'GigabitEthernet0/0'], ['192.168.20.0', '192.168.20.1', 'GigabitEthernet0/1']])},
       {p: 'R1#', c: 'show ip interface brief', n: 'Ikkala interfeys up/up bo‘lishi kerak', o: O.brief([
@@ -137,7 +128,7 @@ COURSE.lessons[11] = {
   mistakes: [
     ['O‘z LAN ichida ping bor, boshqa LANga yo‘q', 'PC da gateway yozilmagan yoki xato', '<code>ipconfig</code> bilan tekshirib, to‘g‘ri gatewayni yozing'],
     ['Hatto gatewayga ham ping yo‘q', 'Router interfeysi o‘chiq yoki unga boshqa IP berilgan', 'R1 da <code>show ip interface brief</code>, kerak bo‘lsa <code>no shutdown</code>'],
-    ['Birinchi ping <code>Request timed out</code>, qolganlari javob', 'ARP ishlayapti (gateway MAC manzili so‘ralmoqda)', 'Hech narsa: bu normal holat'],
+    ['Birinchi ping <code>Request timed out</code>, qolganlari javob', 'Router qabul qiluvchining MAC manzilini so‘rayapti (ARP)', 'Hech narsa: bu normal holat'],
     ['PC1 → PC3 ishlamaydi, lekin PC1 → 192.168.20.1 ishlaydi', 'Muammo PC3 da: uning gatewayi yo‘q yoki xato, shuning uchun javob qaytmaydi', 'PC3 da <code>ipconfig</code>'],
     ['Gateway sifatida boshqa tarmoq manzili yozilgan (PC 192.168.10.10, GW 192.168.20.1)', 'Gateway PC bilan bir tarmoqda emas', 'Gateway — shu LANga qaragan router interfeysi: <code>192.168.10.1</code>'],
     ['Gateway sifatida switch yoki boshqa PC manzili yozilgan', 'Switch va PC paketni boshqa tarmoqqa olib o‘tmaydi', 'Faqat router interfeysi manzili']
@@ -145,19 +136,23 @@ COURSE.lessons[11] = {
 
   practice: {
     title: 'Informatika xonasi va kutubxona o‘rtasida aloqa',
-    html: `<p><b>Vaziyat:</b> R1 avvalgi darsdagidek sozlangan (<code>G0/0</code> = 192.168.10.1, <code>G0/1</code> = 192.168.20.1). Har bir xonada ikkitadan kompyuter bor. Barcha kompyuterlar bir-biri bilan bog‘lana olishi kerak.</p>
-<h4>A qism: sozlash va tekshirish</h4>
-<div class="tbl"><table><thead><tr><th>Qurilma</th><th>IP manzil</th><th>Maska</th><th>Gateway</th><th>Switch porti</th></tr></thead><tbody>
-<tr><td>PC1</td><td>192.168.10.10</td><td>255.255.255.0</td><td>192.168.10.1</td><td>SW1 Fa0/1</td></tr>
-<tr><td>PC2</td><td>192.168.10.11</td><td>255.255.255.0</td><td>192.168.10.1</td><td>SW1 Fa0/2</td></tr>
-<tr><td>PC3</td><td>192.168.20.10</td><td>255.255.255.0</td><td>192.168.20.1</td><td>SW2 Fa0/1</td></tr>
-<tr><td>PC4</td><td>192.168.20.11</td><td>255.255.255.0</td><td>192.168.20.1</td><td>SW2 Fa0/2</td></tr></tbody></table></div>
-<ol><li>Topologiyani quring, R1 ni sozlang (10-dars).</li><li>To‘rtala PC ga IP, maska va gateway yozing.</li><li>Ping jadvalini to‘ldiring (✓ yoki ✗):</li></ol>
-<div class="tbl"><table><thead><tr><th>Qayerdan → qayerga</th><th>Natija</th><th>TTL</th></tr></thead><tbody>
-<tr><td>PC1 → PC2 (192.168.10.11)</td><td></td><td></td></tr><tr><td>PC1 → 192.168.10.1</td><td></td><td></td></tr><tr><td>PC1 → PC3 (192.168.20.10)</td><td></td><td></td></tr><tr><td>PC4 → PC2 (192.168.10.11)</td><td></td><td></td></tr></tbody></table></div>
-<ol start="4"><li>PC1 dan <code>tracert 192.168.20.10</code> yozing. Nechta qadam (hop) chiqdi?</li></ol>
-<h4>B qism: xatoni topish</h4>
-<ol start="5"><li>PC4 da gatewayni ataylab <code>192.168.20.254</code> qilib qo‘ying.</li><li>PC4 → PC3 va PC4 → PC1 ga ping yuboring. Natijalarni yozing va <b>nega shunday</b> bo‘lganini tushuntiring.</li><li>Gatewayni to‘g‘rilab, qayta tekshiring.</li></ol>`,
+    html: `<p><b>Vaziyat:</b> 10-darsdagi faylni davom ettiramiz. O‘ngdagi kompyuter endi <b>PC3</b> deb ataladi. Har bir xonaga yana bittadan kompyuter qo‘shiladi.</p>
+<div class="tbl"><table><thead><tr><th>Qurilma</th><th>Switch porti</th><th>IP (maska 255.255.255.0)</th><th>Gateway</th></tr></thead><tbody>
+<tr><td>PC1</td><td>SW1 Fa0/1</td><td>192.168.10.10</td><td>192.168.10.1</td></tr>
+<tr><td>PC2</td><td>SW1 Fa0/2</td><td>192.168.10.11</td><td>192.168.10.1</td></tr>
+<tr><td>PC3</td><td>SW2 Fa0/1</td><td>192.168.20.10</td><td>192.168.20.1</td></tr>
+<tr><td>PC4</td><td>SW2 Fa0/2</td><td>192.168.20.11</td><td>192.168.20.1</td></tr></tbody></table></div>
+<p>Natijalar jadvali (daftaringizga chizing):</p>
+<div class="tbl"><table><thead><tr><th>Qayerdan → qayerga</th><th>✓ yoki ✗</th><th>TTL</th></tr></thead><tbody>
+<tr><td>PC1 → PC2</td><td></td><td></td></tr><tr><td>PC1 → 192.168.10.1</td><td></td><td></td></tr><tr><td>PC1 → PC3</td><td></td><td></td></tr><tr><td>PC4 → PC2</td><td></td><td></td></tr></tbody></table></div>`,
+    steps: [
+      ['Kompyuterlarni qo‘shing va jadval bo‘yicha sozlang.', 'barcha belgilar yashil'],
+      ['Natijalar jadvalini ping bilan to‘ldiring.', 'to‘rttasi ham ✓, TTL lar har xil'],
+      ['PC1: <code>tracert 192.168.20.10</code>.', '2 qator: gateway va PC3'],
+      ['PC4 gatewayini ataylab <code>192.168.20.254</code> qiling. PC4 → PC3 ga ping.', 'ishlaydi'],
+      ['PC4 → PC1 ga ping. Nega natija boshqacha? Bir gap bilan yozing.', '<code>Request timed out.</code>'],
+      ['Gatewayni to‘g‘rilang, qayta tekshiring va <code>Familiya_11.pkt</code> saqlang.', 'PC4 → PC1 ishlaydi']
+    ],
     sol: {
       html: `<h4>A qism: javoblar</h4>
 <div class="tbl"><table><thead><tr><th>Qayerdan → qayerga</th><th>Natija</th><th>TTL</th></tr></thead><tbody>
@@ -193,6 +188,28 @@ COURSE.lessons[11] = {
       ]
     }
   },
+
+  sum: [
+    'Kompyuter maska bilan solishtiradi: o‘z tarmog‘imi yoki begona.',
+    'Yo‘lda IP o‘zgarmaydi, MAC har bir routerda almashadi.',
+    'Router faqat jadvalidagi tarmoqlarga uzatadi.',
+    'Gateway xatosi faqat boshqa tarmoqqa chiqishda bilinadi.'
+  ],
+
+  terms: [['ARP', 'IP bo‘yicha MAC manzilni topish so‘rovi'], ['tracert', 'paket yo‘lidagi routerlarni ko‘rsatadigan buyruq'], ['Hop (qadam)', 'yo‘ldagi bitta router yoki oxirgi manzil'], ['L (local)', 'jadvalda routerning o‘z manzili']],
+
+  quiz: [
+    {q: 'Default gateway nima?', a: ['Switchning IP manzili', 'Kompyuter begona tarmoqqa paket yuboradigan router interfeysi manzili', 'DNS server manzili', 'Kompyuterning MAC manzili'], c: 1, s: 1, w: 'Boshqa tarmoqqa chiqish shu manzildan boshlanadi.'},
+    {q: 'PC1 (192.168.10.10/24) PC2 ga (192.168.10.20/24) ping yuborsa, paket qayerdan o‘tadi?', a: ['Faqat switch orqali', 'Switch va router orqali', 'Faqat router orqali', 'Internet orqali'], c: 0, s: 1, w: 'Ikkalasi bitta tarmoqda: gateway kerak emas.'},
+    {q: '192.168.10.10/24 manzilli PC uchun qaysi gateway to‘g‘ri?', a: ['192.168.20.1', '255.255.255.0', '192.168.10.1', '192.168.10.255'], c: 2, s: 4, w: 'Gateway PC bilan bir tarmoqda bo‘lishi kerak. 192.168.10.255 — broadcast manzil.'},
+    {q: 'Gatewayi yozilmagan kompyuter kimga ping qila oladi?', a: ['Hech kimga', 'Faqat o‘z LAN idagi qurilmalarga', 'Faqat routerga', 'Hammaga'], c: 1, s: 4, w: 'Gateway faqat begona tarmoqqa kerak.'},
+    {q: '<code>show ip route</code> dagi <b>C</b> harfi nimani bildiradi?', a: ['Statik marshrut', 'Routerga to‘g‘ridan-to‘g‘ri ulangan tarmoq', 'Xato qator', 'Console port'], c: 1, s: 3, w: 'C — connected. Interfeysga IP berilib yoqilganda avtomatik paydo bo‘ladi.'},
+    {q: '<code>show ip route</code> dagi <b>L</b> qatori (<code>192.168.10.1/32</code>) nima?', a: ['Routerning o‘z interfeysi manzili', 'Uzoqdagi tarmoq', 'Gateway of last resort', 'DHCP manzil'], c: 0, s: 3, w: '/32 — aynan bitta manzil degani.'},
+    {q: 'Ping javobida <code>TTL=127</code>. Bu nimani bildiradi?', a: ['Paket yo‘qolgan', 'Javob bitta routerdan o‘tib kelgan', 'Javobni routerning o‘zi bergan', '127 ta paket yuborilgan'], c: 1, s: 3, w: 'Kompyuter 128 dan boshlaydi, router 1 ga kamaytiradi.'},
+    {q: 'Boshqa LAN ga birinchi ping <code>Request timed out</code>, qolgan uchtasi javob berdi. Sababi?', a: ['Kabel yomon', 'Router o‘chib-yondi', 'ARP orqali MAC manzil aniqlanayotgan edi', 'Gateway xato'], c: 2, s: 2, w: 'Bu normal holat, keyingi ping’larda to‘rttasi ham javob beradi.'},
+    {q: 'Paket qaysi routerlar orqali o‘tishini qaysi buyruq ko‘rsatadi?', a: ['<code>ipconfig</code>', '<code>tracert</code>', '<code>ping</code>', '<code>show ip interface brief</code>'], c: 1, s: 3, w: 'Har bir qator — yo‘ldagi bitta qadam.'},
+    {q: 'PC1 dan PC3 ga ketayotgan paketda yo‘l davomida nima <b>o‘zgarmaydi</b>?', a: ['Manba va qabul qiluvchi IP manzil', 'Manba va qabul qiluvchi MAC manzil', 'TTL', 'Hammasi o‘zgaradi'], c: 0, s: 2, w: 'MAC har bir routerda almashadi, TTL kamayadi, IP manzillar esa o‘zgarmaydi.'}
+  ],
 
   homework: {
     title: 'Uchinchi LAN: o‘qituvchilar xonasi',
@@ -247,19 +264,6 @@ COURSE.lessons[11] = {
         ]}
       ]
     }
-  },
-
-  quiz: [
-    {q: 'Default gateway nima?', a: ['Switchning IP manzili', 'Kompyuter begona tarmoqqa paket yuboradigan router interfeysi manzili', 'DNS server manzili', 'Kompyuterning MAC manzili'], c: 1},
-    {q: 'PC1 (192.168.10.10/24) PC2 ga (192.168.10.20/24) ping yuborsa, paket qayerdan o‘tadi?', a: ['Faqat switch orqali', 'Switch va router orqali', 'Faqat router orqali', 'Internet orqali'], c: 0, w: 'Ikkalasi bitta tarmoqda: gateway kerak emas.'},
-    {q: '192.168.10.10/24 manzilli PC uchun qaysi gateway to‘g‘ri?', a: ['192.168.20.1', '255.255.255.0', '192.168.10.1', '192.168.10.255'], c: 2, w: 'Gateway PC bilan bir tarmoqda bo‘lishi kerak. 192.168.10.255 — broadcast manzil.'},
-    {q: 'Gatewayi yozilmagan kompyuter kimga ping qila oladi?', a: ['Hech kimga', 'Faqat o‘z LAN idagi qurilmalarga', 'Faqat routerga', 'Hammaga'], c: 1},
-    {q: '<code>show ip route</code> dagi <b>C</b> harfi nimani bildiradi?', a: ['Statik marshrut', 'Routerga to‘g‘ridan-to‘g‘ri ulangan tarmoq', 'Xato qator', 'Console port'], c: 1, w: 'C — connected. Interfeysga IP berilib yoqilganda avtomatik paydo bo‘ladi.'},
-    {q: '<code>show ip route</code> dagi <b>L</b> qatori (<code>192.168.10.1/32</code>) nima?', a: ['Routerning o‘z interfeysi manzili', 'Uzoqdagi tarmoq', 'Gateway of last resort', 'DHCP manzil'], c: 0},
-    {q: 'Ping javobida <code>TTL=127</code>. Bu nimani bildiradi?', a: ['Paket yo‘qolgan', 'Javob bitta routerdan o‘tib kelgan', 'Javobni routerning o‘zi bergan', '127 ta paket yuborilgan'], c: 1, w: 'Kompyuter 128 dan boshlaydi, router 1 ga kamaytiradi.'},
-    {q: 'Boshqa LAN ga birinchi ping <code>Request timed out</code>, qolgan uchtasi javob berdi. Sababi?', a: ['Kabel yomon', 'Router o‘chib-yondi', 'ARP orqali MAC manzil aniqlanayotgan edi', 'Gateway xato'], c: 2, w: 'Bu normal holat, keyingi ping’larda to‘rttasi ham javob beradi.'},
-    {q: 'Paket qaysi routerlar orqali o‘tishini qaysi buyruq ko‘rsatadi?', a: ['<code>ipconfig</code>', '<code>tracert</code>', '<code>ping</code>', '<code>show ip interface brief</code>'], c: 1},
-    {q: 'PC1 dan PC3 ga ketayotgan paketda yo‘l davomida nima <b>o‘zgarmaydi</b>?', a: ['Manba va qabul qiluvchi IP manzil', 'Manba va qabul qiluvchi MAC manzil', 'TTL', 'Hammasi o‘zgaradi'], c: 0, w: 'MAC har bir routerda almashadi, TTL kamayadi, IP manzillar esa o‘zgarmaydi.'}
-  ]
+  }
 };
 }

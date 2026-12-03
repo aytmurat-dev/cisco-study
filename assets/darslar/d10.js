@@ -42,14 +42,51 @@ const R1CFG = [
 ];
 
 COURSE.lessons[10] = {
-  lead: 'Router — bir nechta tarmoqni bog‘laydigan qurilma. Har bir tarmoq routerga alohida <b>interfeys</b> orqali ulanadi. Bugun interfeyslarni tanib olamiz, ularga IP manzil berib yoqamiz va holatini tekshiramiz.',
+  lead: '8-darsda interfeysga IP berib, uni yoqdingiz. Bugun interfeyslarni <b>chuqurroq</b> o‘rganamiz: nomini o‘qiymiz, holatiga qarab nosozlikni topamiz va har bir portga izoh yozamiz.',
+
+  need: [[8, 'interfeysni sozlash: uchta buyruq']],
+
   goals: [
-    'Interfeys turlarini va nomini o‘qiysiz: <code>GigabitEthernet0/1</code>',
-    'Interfeysga IP manzil berasiz va <code>no shutdown</code> bilan yoqasiz',
-    'Holatni <code>show ip interface brief</code> bilan tekshirasiz',
-    'Sozlamani <code>copy running-config startup-config</code> bilan saqlaysiz'
+    'Interfeys nomini o‘qiysiz: <code>GigabitEthernet0/1</code>',
+    'Holatga qarab sababni aytasiz: <code>administratively down</code> yoki <code>down</code>',
+    'Portga izoh yozasiz va batafsil ma’lumotini o‘qiysiz',
+    'Sozlamani saqlaysiz va nima uchun kerakligini tushuntirasiz'
   ],
+
+  result: 'ikki xonani bog‘lagan router va o‘zingiz sinab to‘ldirgan «belgi — sabab» jadvali.',
+
   analogy: {t: 'O‘xshatish: router — ko‘p eshikli bino', p: 'Har bir eshik (interfeys) alohida ko‘chaga, ya’ni alohida tarmoqqa ochiladi. Yangi binoda hamma eshiklar qulflangan: bu <b>shutdown</b> holati. Administrator har bir eshikka raqam yozadi (<b>IP manzil</b>) va qulfini ochadi (<b>no shutdown</b>). Raqam yozilgan, lekin qulfi ochilmagan eshikdan hech kim o‘tolmaydi.'},
+
+  steps: [
+    {t: 'Interfeys nomini o‘qiymiz',
+      h: `<p><code>GigabitEthernet0/1</code> = <b>tur</b> + <b>slot</b> / <b>port</b>. Hisob <b>0 dan</b> boshlanadi: birinchi port <code>G0/0</code>, ikkinchisi <code>G0/1</code>.</p>
+<div class="tbl"><table><thead><tr><th>Tur</th><th>Qisqa nomi</th><th>Tezlik</th><th>Qayerda uchraydi</th></tr></thead><tbody>
+<tr><td>FastEthernet</td><td><code>Fa0/1</code></td><td>100 Mbit/s</td><td>2960 switch, kompyuter</td></tr>
+<tr><td>GigabitEthernet</td><td><code>G0/0</code></td><td>1000 Mbit/s</td><td>routerlar, switchning G0/1 va G0/2 portlari</td></tr>
+<tr><td>Serial</td><td><code>S0/0/0</code></td><td>sekinroq</td><td>uzoq aloqa uchun, alohida modul bilan</td></tr>
+<tr><td>Console</td><td><code>Con0</code></td><td>—</td><td>faqat sozlash uchun, IP berilmaydi</td></tr></tbody></table></div>
+<p>2911 routerda uchta port bor: <code>G0/0</code>, <code>G0/1</code>, <code>G0/2</code>. 4331 routerda nom uch qismli: <code>G0/0/0</code>.</p>`,
+      k: 'Nomni xato yozsangiz, boshqa portni sozlab qo‘yasiz. Kabel ustiga sichqonchani olib boring: port nomlari chiqadi.',
+      q: {q: 'Routerning <b>ikkinchi</b> Gigabit porti qanday nomlanadi?', a: ['<code>G0/2</code>', '<code>G0/1</code>'], c: 1, w: 'Hisob 0 dan boshlanadi: G0/0, G0/1.'}},
+    {t: 'Interfeys holati nimani aytadi?', sc: 0,
+      h: `<p><code>show ip interface brief</code> da ikkita ustun bor. <b>Status</b> — kabel va signal bormi. <b>Protocol</b> — ma’lumot almashish ishlayaptimi.</p>
+<div class="tbl"><table><thead><tr><th>Status / Protocol</th><th>Sabab</th><th>Nima qilasiz</th></tr></thead><tbody>
+<tr><td><code>up / up</code></td><td>ishlayapti</td><td>hech narsa</td></tr>
+<tr><td><code>administratively down / down</code></td><td>port buyruq bilan o‘chirilgan</td><td><code>no shutdown</code></td></tr>
+<tr><td><code>down / down</code></td><td>port yoqilgan, lekin signal yo‘q</td><td>kabel va narigi qurilmani tekshirish</td></tr></tbody></table></div>`,
+      k: '<b>administratively</b> so‘zi bor — buyruq yetishmaydi. Yo‘q — kabelni tekshiring.',
+      q: {q: 'Holat: <code>down / down</code>. <code>no shutdown</code> yordam beradimi?', a: ['Ha', 'Yo‘q, kabelni tekshirish kerak'], c: 1, w: 'Port allaqachon yoqilgan, unga signal kelmayapti.'}},
+    {t: 'Har bir interfeys — alohida tarmoq', sc: 1,
+      h: `<p>Router tarmoqlarni bir-biridan ajratadi va bog‘laydi. Shuning uchun ikki interfeysga bitta tarmoqdan manzil berib bo‘lmaydi. Router <code>overlaps</code> («ustma-ust tushyapti») xatosini chiqaradi.</p>`,
+      k: 'Yangi interfeys = yangi tarmoq raqami.',
+      q: {q: '<code>G0/0 = 10.1.1.1/24</code>. <code>G0/1</code> ga qaysi manzil mos?', a: ['<code>10.1.2.1</code>', '<code>10.1.1.5</code>'], c: 0, w: '10.1.1.5 xuddi G0/0 tarmog‘ida.'}},
+    {t: 'Izoh yozish, batafsil ko‘rish va saqlash', cli: [0, 1],
+      h: `<p><code>description INFORMATIKA</code> — portga izoh. U tarmoq ishiga ta’sir qilmaydi, lekin bir oydan keyin «bu kabel qayerga ketgan?» degan savolga javob beradi.</p>
+<p><code>show interfaces g0/0</code> bitta port haqida hammasini ko‘rsatadi: holat, izoh, MAC, IP.</p>
+<p>Sozlama avval <b>running-config</b> da turadi (router o‘chsa, yo‘qoladi). <code>copy running-config startup-config</code> uni <b>startup-config</b> ga saqlaydi.</p>`,
+      k: 'Ish tugadi → saqladim. Saqlanmagan sozlama — yozilmagan sozlama.',
+      q: {q: 'Sozladingiz, saqlamadingiz va router qayta yondi. Nima bo‘ladi?', a: ['Sozlama joyida qoladi', 'Sozlama yo‘qoladi'], c: 1, w: 'running-config operativ xotirada turadi.'}}
+  ],
 
   scenes: [
     {
@@ -76,7 +113,7 @@ COURSE.lessons[10] = {
     },
     {
       title: 'Har bir interfeys — alohida tarmoq',
-      hh: 380, mh: 640,
+      hh: 380, mh: 760,
       zones: [
         {id: 'Z1', x: .015, y: .06, w: .385, h: .9, n: '192.168.10.0/24', c: 'a', hid: 1},
         {id: 'Z2', x: .6, y: .06, w: .385, h: .9, n: '192.168.20.0/24', c: 'b', hid: 1}
@@ -92,62 +129,9 @@ COURSE.lessons[10] = {
     }
   ],
 
-  theory: `
-<section><h3>Interfeys nima?</h3>
-<p><b>Interfeys</b> — qurilmaning tarmoqqa ulanadigan porti va uning sozlamalari: nomi, IP manzili, holati. Kompyuterda odatda bitta tarmoq interfeysi bo‘ladi (<code>FastEthernet0</code>). Routerda esa bir nechta interfeys bo‘ladi.</p>
-<p class="key">Routerning har bir interfeysi <b>alohida tarmoqqa</b> ulanadi va shu tarmoq uchun «chiqish eshigi» vazifasini bajaradi.</p>
-</section>
-<section><h3>Interfeys nomini o‘qish</h3>
-<p><code>GigabitEthernet0/1</code> = <b>tur</b> + <b>slot</b>/<b>port</b>.</p>
-<ul><li><b>GigabitEthernet</b> — interfeys turi (1000 Mbit/s)</li><li><b>0</b> — slot: platadagi joy raqami</li><li><b>1</b> — port: shu slotdagi ulagich raqami</li></ul>
-<p>Hisoblash <b>0 dan</b> boshlanadi: birinchi port <code>G0/0</code>, ikkinchisi <code>G0/1</code>. <b>4331</b> routerda nom uch qismli bo‘ladi: <code>G0/0/0</code> (slot/modul/port).</p>
-</section>
-<section class="wide"><h3>Interfeys turlari</h3>
-<div class="tbl"><table><thead><tr><th>Tur</th><th>Qisqa nomi</th><th>Tezlik</th><th>Qayerda uchraydi</th></tr></thead><tbody>
-<tr><td>FastEthernet</td><td><code>Fa0/1</code></td><td>100 Mbit/s</td><td>2960 switch portlari, PC</td></tr>
-<tr><td>GigabitEthernet</td><td><code>G0/0</code>, <code>Gi0/0</code></td><td>1000 Mbit/s</td><td>1941, 2911, 4331 routerlar, switchning G0/1–G0/2 portlari</td></tr>
-<tr><td>Serial</td><td><code>S0/0/0</code></td><td>sekin, WAN uchun</td><td>Routerlar orasidagi uzoq aloqa. 2911 da yo‘q: router <b>o‘chirilib</b>, <b>HWIC-2T</b> moduli qo‘shiladi</td></tr>
-<tr><td>Console</td><td><code>Con0</code></td><td>—</td><td>Faqat sozlash uchun: PC dagi Terminal orqali Console kabel bilan ulanadi</td></tr>
-</tbody></table></div>
-</section>
-<section><h3>Packet Tracer routerlari</h3>
-<div class="tbl"><table><thead><tr><th>Model</th><th>Ethernet interfeyslari</th></tr></thead><tbody>
-<tr><td>1941</td><td><code>G0/0</code>, <code>G0/1</code></td></tr>
-<tr><td>2911</td><td><code>G0/0</code>, <code>G0/1</code>, <code>G0/2</code></td></tr>
-<tr><td>4331</td><td><code>G0/0/0</code>, <code>G0/0/1</code>, <code>G0/0/2</code></td></tr>
-</tbody></table></div>
-<p>Qaysi port qaysi kabelga ulanganini bilish uchun Packet Tracer’da sichqonchani kabel ustiga olib boring: ikki uchining port nomlari chiqadi.</p>
-</section>
-<section><h3>Interfeysni sozlash: 3 qadam</h3>
-<ol><li><code>interface GigabitEthernet0/0</code> — interfeysga kirish. Prompt <code>R1(config-if)#</code> ga o‘zgaradi.</li><li><code>ip address 192.168.10.1 255.255.255.0</code> — IP manzil va maska.</li><li><code>no shutdown</code> — yoqish.</li></ol>
-<p>Qo‘shimcha: <code>description MATN</code> — port haqida izoh. Bir necha oydan keyin «bu port qayerga ketgan?» degan savolga javob beradi.</p>
-</section>
-<section class="wide"><h3>Interfeys holatlari (<code>show ip interface brief</code>)</h3>
-<div class="tbl"><table><thead><tr><th>Status / Protocol</th><th>Ma’nosi</th><th>Packet Tracer’dagi belgi</th><th>Nima qilish kerak</th></tr></thead><tbody>
-<tr><td><code>up / up</code></td><td>Ishlayapti</td><td>Yashil</td><td>Hech narsa</td></tr>
-<tr><td><code>administratively down / down</code></td><td>Interfeys o‘chirilgan (shutdown)</td><td>Qizil</td><td><code>no shutdown</code></td></tr>
-<tr><td><code>down / down</code></td><td>Kabel ulanmagan yoki qarshi tomondagi qurilma o‘chiq</td><td>Qizil</td><td>Kabelni va qarshi tomonni tekshirish</td></tr>
-<tr><td><code>up / down</code></td><td>Fizik aloqa bor, lekin protokol ishlamayapti</td><td>Qizil</td><td>Ko‘pincha Serial’da: <code>clock rate</code> yo‘q</td></tr>
-</tbody></table></div>
-<p><b>Status</b> — fizik qatlam: kabel va signal bormi. <b>Protocol</b> — ma’lumot almashinuvi ishlayaptimi. Ikkalasi <code>up</code> bo‘lsagina interfeys ishlaydi.</p>
-</section>
-<section><h3>CLI rejimlari (eslatma)</h3>
-<div class="tbl"><table><tbody>
-<tr><td><code>R1&gt;</code></td><td>Foydalanuvchi rejimi: faqat ko‘rish</td></tr>
-<tr><td><code>R1#</code></td><td>Imtiyozli rejim: <code>show</code>, saqlash</td></tr>
-<tr><td><code>R1(config)#</code></td><td>Global sozlash</td></tr>
-<tr><td><code>R1(config-if)#</code></td><td>Interfeysni sozlash</td></tr>
-</tbody></table></div>
-<p><code>exit</code> bir pog‘ona orqaga qaytaradi, <code>end</code> (yoki Ctrl+Z) esa to‘g‘ri <code>#</code> ga qaytaradi.</p>
-</section>
-<section><h3>running-config va startup-config</h3>
-<ul><li><b>running-config</b> — hozir ishlayotgan sozlama, operativ xotirada (RAM). Router o‘chsa, yo‘qoladi.</li><li><b>startup-config</b> — saqlangan sozlama (NVRAM). Router yonganda shundan o‘qiladi.</li></ul>
-<p class="key">Har bir sozlashdan keyin: <code>copy running-config startup-config</code> (qisqasi <code>copy run start</code> yoki <code>wr</code>).</p>
-</section>`,
-
   cli: [
-    {title: '1. G0/0 interfeysini sozlash', p: 'Router: Cisco 2911. Packet Tracer’da routerni bosing → <b>CLI</b> yorlig‘i.', dev: 'Router (2911)', end: 'R1#', lines: R1CFG.slice(0, 8).concat([{p: 'R1(config-if)#', c: 'end', n: 'To‘g‘ri <code>#</code> rejimiga qaytish', o: '%SYS-5-CONFIG_I: Configured from console by console'}])},
-    {title: '2. Tekshirish va saqlash', dev: 'R1', end: 'R1#', lines: [
+    {title: 'R1: G0/0 ni izoh bilan sozlash', p: 'Router: Cisco 2911. Packet Tracer’da routerni bosing → <b>CLI</b> yorlig‘i.', dev: 'Router (2911)', end: 'R1#', lines: R1CFG.slice(0, 8).concat([{p: 'R1(config-if)#', c: 'end', n: 'To‘g‘ri <code>#</code> rejimiga qaytish', o: '%SYS-5-CONFIG_I: Configured from console by console'}])},
+    {title: 'R1: tekshirish va saqlash', dev: 'R1', end: 'R1#', lines: [
       {p: 'R1#', c: 'show ip interface brief', n: 'Barcha interfeyslar: IP va holat', o: O.brief([
         ['GigabitEthernet0/0', '192.168.10.1', 'manual', 'up', 'up'],
         ['GigabitEthernet0/1', 'unassigned', 'unset', 'administratively down', 'down'],
@@ -169,23 +153,25 @@ COURSE.lessons[10] = {
 
   practice: {
     title: 'Ikki xonani bitta routerga ulash',
-    html: `<p><b>Vaziyat:</b> maktabda ikki xona bor: informatika xonasi (<code>192.168.10.0/24</code>) va kutubxona (<code>192.168.20.0/24</code>). Ular bitta router orqali ulanadi. Sizning vazifangiz — router interfeyslarini sozlash.</p>
-<h4>Qurilmalar</h4><p>1 ta router <b>2911</b>, 2 ta switch <b>2960</b>, 2 ta <b>PC</b>. Barcha kabellar: <b>Copper Straight-Through</b>.</p>
-<h4>Ulanish jadvali</h4>
-<div class="tbl"><table><thead><tr><th>Qayerdan</th><th>Qayerga</th></tr></thead><tbody>
-<tr><td>PC1 — FastEthernet0</td><td>SW1 — Fa0/1</td></tr><tr><td>SW1 — G0/1</td><td>R1 — G0/0</td></tr><tr><td>R1 — G0/1</td><td>SW2 — G0/1</td></tr><tr><td>SW2 — Fa0/1</td><td>PC2 — FastEthernet0</td></tr></tbody></table></div>
-<h4>Manzillar jadvali</h4>
-<div class="tbl"><table><thead><tr><th>Qurilma</th><th>Interfeys</th><th>IP manzil</th><th>Maska</th><th>Gateway</th></tr></thead><tbody>
-<tr><td>R1</td><td>G0/0</td><td>192.168.10.1</td><td>255.255.255.0</td><td>—</td></tr>
-<tr><td>R1</td><td>G0/1</td><td>192.168.20.1</td><td>255.255.255.0</td><td>—</td></tr>
-<tr><td>PC1</td><td>Fa0</td><td>192.168.10.10</td><td>255.255.255.0</td><td>192.168.10.1</td></tr>
-<tr><td>PC2</td><td>Fa0</td><td>192.168.20.10</td><td>255.255.255.0</td><td>192.168.20.1</td></tr></tbody></table></div>
-<h4>Bajarish tartibi</h4>
-<ol><li>Topologiyani quring va kabellarni jadval bo‘yicha ulang.</li><li>Routerga <code>R1</code> nomini bering.</li><li><code>G0/0</code> va <code>G0/1</code> ga IP manzil bering, <code>description</code> yozing va yoqing.</li><li>PC larda IP sozlang: <b>Desktop → IP Configuration</b>.</li><li><code>show ip interface brief</code> bilan tekshiring.</li><li>PC1 dan <code>ping 192.168.10.1</code>, PC2 dan <code>ping 192.168.20.1</code> yuboring.</li><li>Sozlamani saqlang.</li></ol>
-<h4>O‘zingizni tekshiring</h4>
-<ul class="check"><li>Barcha kabel belgilari yashil</li><li><code>G0/0</code> va <code>G0/1</code> — <code>up / up</code></li><li>Ikkala ping javob qaytaradi</li><li>PC1 dan PC2 ga ham ping o‘tadi</li></ul>`,
+    html: `<p><b>Vaziyat:</b> informatika xonasi (<code>192.168.10.0/24</code>) va kutubxona (<code>192.168.20.0/24</code>) bitta 2911 router orqali ulanadi. Keyin ataylab nosozlik chiqarib, uni holatidan tanib olasiz.</p>
+<div class="tbl"><table><thead><tr><th>Qurilma</th><th>Ulanish</th><th>IP (maska 255.255.255.0)</th><th>Gateway</th></tr></thead><tbody>
+<tr><td>R1 G0/0</td><td>SW1 G0/1</td><td>192.168.10.1</td><td>—</td></tr>
+<tr><td>R1 G0/1</td><td>SW2 G0/1</td><td>192.168.20.1</td><td>—</td></tr>
+<tr><td>PC1</td><td>SW1 Fa0/1</td><td>192.168.10.10</td><td>192.168.10.1</td></tr>
+<tr><td>PC2</td><td>SW2 Fa0/1</td><td>192.168.20.10</td><td>192.168.20.1</td></tr></tbody></table></div>
+<p>Nosozlik jadvali (daftaringizga chizing):</p>
+<div class="tbl"><table><thead><tr><th>Nima qildim</th><th>Status</th><th>Protocol</th></tr></thead><tbody><tr><td>G0/1 da <code>shutdown</code></td><td></td><td></td></tr><tr><td>G0/1 kabeli o‘chirildi</td><td></td><td></td></tr></tbody></table></div>`,
+    steps: [
+      ['Topologiyani jadval bo‘yicha ulang (hamma kabel Copper Straight-Through).', 'router kabellari qizil'],
+      ['R1: nom, <code>G0/0</code> va <code>G0/1</code> ga izoh, IP va <code>no shutdown</code>.', 'barcha belgilar yashil'],
+      ['Kompyuterlarga IP, maska va gateway yozing. PC1 dan PC2 ga ping qiling.', '<code>Reply</code>, TTL=127'],
+      ['Sozlamani saqlang.', '<code>[OK]</code>'],
+      ['G0/1 da <code>shutdown</code> yozing va <code>show ip interface brief</code> natijasini jadvalga ko‘chiring.', '<code>administratively down</code>'],
+      ['<code>no shutdown</code> bilan qaytaring. Endi G0/1 kabelini Delete bilan o‘chiring va yana ko‘ring.', '<code>down</code>, «administratively» so‘zisiz'],
+      ['Kabelni qayta ulang, ping qiling va <code>Familiya_10.pkt</code> nomi bilan saqlang.', 'aloqa tiklandi']
+    ],
     sol: {
-      html: '<p>Asosiy nuqta: ikkala interfeysga <b>ikki xil tarmoqdan</b> manzil beriladi va ikkalasi <code>no shutdown</code> bilan yoqiladi. Quyida avval yechim animatsiyasi, keyin R1 dagi to‘liq buyruqlar.</p>',
+      html: '<p>Ikkala interfeysga <b>ikki xil tarmoqdan</b> manzil beriladi va ikkalasi yoqiladi.</p><ul><li><code>shutdown</code> dan keyin: <code>administratively down / down</code>. Yechim — <code>no shutdown</code>.</li><li>Kabel o‘chirilganda: <code>down / down</code>. Yechim — kabel.</li></ul>',
       scene: {
         hh: 380, mh: 640, devs: hid(D2),
         links: [
@@ -210,6 +196,29 @@ COURSE.lessons[10] = {
       ]
     }
   },
+
+  sum: [
+    'Interfeys nomi: tur + slot/port, hisob 0 dan.',
+    '<code>administratively down</code> — <code>no shutdown</code> kerak.',
+    '<code>down / down</code> — kabel yoki narigi qurilma.',
+    'Har bir interfeys alohida tarmoqda turadi.',
+    'Ish oxirida sozlama saqlanadi.'
+  ],
+
+  terms: [['Interfeys', 'qurilmaning tarmoqqa ulanadigan porti va uning sozlamalari'], ['description', 'portga yoziladigan izoh'], ['shutdown / no shutdown', 'portni o‘chirish / yoqish'], ['running-config', 'hozir ishlayotgan sozlama'], ['startup-config', 'saqlangan sozlama']],
+
+  quiz: [
+    {q: 'Yangi Cisco routerda interfeyslar qanday holatda bo‘ladi?', a: ['up / up', 'administratively down', 'Avtomatik IP olgan', 'down / up'], c: 1, s: 2, w: 'Router interfeyslari odatda o‘chiq bo‘ladi va <code>no shutdown</code> bilan yoqiladi.'},
+    {q: '<code>GigabitEthernet0/1</code> nomidagi <b>0</b> va <b>1</b> nimani bildiradi?', a: ['Tarmoq va xost raqami', 'VLAN va port', 'Slot va port raqami', 'Tezlik va rejim'], c: 2, s: 1, w: 'Nom tuzilishi: tur + slot/port. Hisoblash 0 dan boshlanadi.'},
+    {q: 'Interfeysni yoqadigan buyruq qaysi?', a: ['<code>enable</code>', '<code>no shutdown</code>', '<code>interface up</code>', '<code>start</code>'], c: 1, s: 2, w: '<code>enable</code> — imtiyozli rejimga o‘tish, interfeysni yoqmaydi.'},
+    {q: '<code>ip address</code> buyrug‘i qaysi promptda yoziladi?', a: ['<code>R1&gt;</code>', '<code>R1#</code>', '<code>R1(config)#</code>', '<code>R1(config-if)#</code>'], c: 3, s: 4, w: 'Avval <code>interface ...</code> bilan interfeys rejimiga kiriladi.'},
+    {q: 'Barcha interfeyslarning IP manzili va holatini qisqa jadvalda qaysi buyruq ko‘rsatadi?', a: ['<code>show ip interface brief</code>', '<code>show version</code>', '<code>ipconfig</code>', '<code>show clock</code>'], c: 0, s: 2, w: '<code>ipconfig</code> — kompyuter buyrug‘i, routerda ishlamaydi.'},
+    {q: '<code>G0/0</code> = <code>192.168.10.1/24</code>. <code>G0/1</code> ga qaysi manzilni berib <b>bo‘lmaydi</b>?', a: ['<code>192.168.20.1</code>', '<code>192.168.10.2</code>', '<code>10.0.0.1</code>', '<code>172.16.0.1</code>'], c: 1, s: 3, w: '192.168.10.2 ham 192.168.10.0/24 tarmog‘ida. Router «overlaps» xatosini beradi.'},
+    {q: 'Status <code>administratively down</code> nimani bildiradi?', a: ['Kabel uzilgan', 'IP manzil noto‘g‘ri', 'Interfeys <code>shutdown</code> bilan o‘chirilgan', 'Router o‘chiq'], c: 2, s: 2, w: 'Administrator (yoki zavod sozlamasi) uni o‘chirgan. Yechim: <code>no shutdown</code>.'},
+    {q: 'Status <code>down</code>, Protocol <code>down</code> bo‘lsa, birinchi navbatda nimani tekshirasiz?', a: ['Kabel va qarshi tomondagi qurilmani', 'Routerning nomini', 'Parolni', 'DNS serverni'], c: 0, s: 2, w: 'Interfeys yoqilgan, lekin fizik signal yo‘q.'},
+    {q: 'Router o‘chib-yonganda sozlama yo‘qolmasligi uchun nima qilinadi?', a: ['<code>exit</code>', '<code>end</code>', '<code>copy running-config startup-config</code>', '<code>show running-config</code>'], c: 2, s: 4, w: 'running-config (RAM) → startup-config (NVRAM).'},
+    {q: '<code>G0/0/1</code> ko‘rinishidagi uch qismli nom qaysi routerda uchraydi?', a: ['1941', '2911', '4331', '2960'], c: 2, s: 1, w: '4331 da slot/modul/port. 2960 esa switch.'}
+  ],
 
   homework: {
     title: 'O‘qituvchilar xonasini qo‘shing',
@@ -239,7 +248,7 @@ COURSE.lessons[10] = {
         ]),
         steps: [
           {t: 'Boshlanish: amaliy topshiriqdagi tayyor tarmoq. <code>G0/2</code> hali bo‘sh.', a: [{hi: 'R1'}]},
-          {t: 'SW3 va PC3 ni qo‘shamiz, SW3 ni R1 ning <code>G0/2</code> portiga ulaymiz. Router tomoni qizil.', a: [{add: ['SW3', 'PC3']}, {add: ['L5', 'L6']}, {wait: 800}, {led: ['L6', 'a', 'up']}]},
+          {t: 'SW3 va PC3 ni qo‘shamiz, SW3 ni R1 ning <code>G0/2</code> portiga ulaymiz. Bu kabel qizil: router porti hali o‘chiq.', a: [{add: ['SW3', 'PC3']}, {add: ['L5', 'L6']}, {wait: 800}, {led: ['L6', 'a', 'up']}]},
           {t: '<code>interface g0/2</code> → <code>ip address 192.168.30.1 255.255.255.0</code> → <code>no shutdown</code>.', a: [{hi: 'R1'}, {tag: ['R1', 'g2', 'G0/2: 192.168.30.1']}, {led: ['L5', 'a', 'up']}, {led: ['L5', 'b', 'stp']}, {wait: 900}, {led: ['L5', 'b', 'up']}]},
           {t: 'PC3 ga IP va gateway beramiz, keyin <code>ping 192.168.30.1</code>.', a: [{tag: ['PC3', '192.168.30.10']}, {pkt: {p: ['PC3', 'SW3', 'R1'], back: true, l: 'ping'}}, {say: ['PC3', 'Reply from 192.168.30.1', 'ok']}]},
           {t: 'Bonus: PC3 dan PC1 ga ham ping o‘tadi. Router endi <b>uchta</b> tarmoqni bog‘laydi.', a: [{pkt: {p: ['PC3', 'SW3', 'R1', 'SW1', 'PC1'], back: true, l: 'ping'}}]}
@@ -263,19 +272,6 @@ COURSE.lessons[10] = {
         ]}
       ]
     }
-  },
-
-  quiz: [
-    {q: 'Yangi Cisco routerda interfeyslar qanday holatda bo‘ladi?', a: ['up / up', 'administratively down', 'Avtomatik IP olgan', 'down / up'], c: 1, w: 'Router interfeyslari odatda o‘chiq bo‘ladi va <code>no shutdown</code> bilan yoqiladi.'},
-    {q: '<code>GigabitEthernet0/1</code> nomidagi <b>0</b> va <b>1</b> nimani bildiradi?', a: ['Tarmoq va xost raqami', 'VLAN va port', 'Slot va port raqami', 'Tezlik va rejim'], c: 2, w: 'Nom tuzilishi: tur + slot/port. Hisoblash 0 dan boshlanadi.'},
-    {q: 'Interfeysni yoqadigan buyruq qaysi?', a: ['<code>enable</code>', '<code>no shutdown</code>', '<code>interface up</code>', '<code>start</code>'], c: 1, w: '<code>enable</code> — imtiyozli rejimga o‘tish, interfeysni yoqmaydi.'},
-    {q: '<code>ip address</code> buyrug‘i qaysi promptda yoziladi?', a: ['<code>R1&gt;</code>', '<code>R1#</code>', '<code>R1(config)#</code>', '<code>R1(config-if)#</code>'], c: 3, w: 'Avval <code>interface ...</code> bilan interfeys rejimiga kiriladi.'},
-    {q: 'Barcha interfeyslarning IP manzili va holatini qisqa jadvalda qaysi buyruq ko‘rsatadi?', a: ['<code>show ip interface brief</code>', '<code>show version</code>', '<code>ipconfig</code>', '<code>show clock</code>'], c: 0, w: '<code>ipconfig</code> — kompyuter buyrug‘i, routerda ishlamaydi.'},
-    {q: '<code>G0/0</code> = <code>192.168.10.1/24</code>. <code>G0/1</code> ga qaysi manzilni berib <b>bo‘lmaydi</b>?', a: ['<code>192.168.20.1</code>', '<code>192.168.10.2</code>', '<code>10.0.0.1</code>', '<code>172.16.0.1</code>'], c: 1, w: '192.168.10.2 ham 192.168.10.0/24 tarmog‘ida. Router «overlaps» xatosini beradi.'},
-    {q: 'Status <code>administratively down</code> nimani bildiradi?', a: ['Kabel uzilgan', 'IP manzil noto‘g‘ri', 'Interfeys <code>shutdown</code> bilan o‘chirilgan', 'Router o‘chiq'], c: 2, w: 'Administrator (yoki zavod sozlamasi) uni o‘chirgan. Yechim: <code>no shutdown</code>.'},
-    {q: 'Status <code>down</code>, Protocol <code>down</code> bo‘lsa, birinchi navbatda nimani tekshirasiz?', a: ['Kabel va qarshi tomondagi qurilmani', 'Routerning nomini', 'Parolni', 'DNS serverni'], c: 0, w: 'Interfeys yoqilgan, lekin fizik signal yo‘q.'},
-    {q: 'Router o‘chib-yonganda sozlama yo‘qolmasligi uchun nima qilinadi?', a: ['<code>exit</code>', '<code>end</code>', '<code>copy running-config startup-config</code>', '<code>show running-config</code>'], c: 2, w: 'running-config (RAM) → startup-config (NVRAM).'},
-    {q: '<code>G0/0/1</code> ko‘rinishidagi uch qismli nom qaysi routerda uchraydi?', a: ['1941', '2911', '4331', '2960'], c: 2, w: '4331 da slot/modul/port. 2960 esa switch.'}
-  ]
+  }
 };
 }
